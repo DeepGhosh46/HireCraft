@@ -1,0 +1,11 @@
+﻿Flask
+Flask-Login
+Flask-SQLAlchemy
+SQLAlchemy
+PyMySQL
+python-dotenv
+groq
+cohere
+PyPDF2
+python-docx
+gunicorn
