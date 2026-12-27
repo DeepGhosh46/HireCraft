@@ -249,6 +249,3 @@ def delete_all_reports():
 def logout():
     session.pop('user_id', None)
     return redirect('/login')
-
-if __name__ == '__main__':
-    app.run(debug=True)
