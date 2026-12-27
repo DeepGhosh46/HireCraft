@@ -25,7 +25,7 @@ An AI-powered resume analysis platform that helps job seekers evaluate their res
 
 1. Clone the repository:
 
-   git clone https://github.com/USERNAME/AI_Resume_Analyzer.git
+   git clone https://github.com/DeepGhosh46/HireCraft.git
 
 2. Navigate to the project:
 
