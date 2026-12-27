@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Analysis | AI Resume Analyzer{% endblock %}
+
+{% block extra_head %}
+<style>
+    .report-heading {
+        margin-bottom: 28px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+    }
+    .report-heading h1 {
+        margin: 10px 0 5px;
+        font-size: clamp(30px, 4vw, 42px);
+    }
+    .report-heading p { margin: 0; }
+    .report-card { margin-bottom: 16px; padding: 24px; }
+    .resume-text {
+        max-height: 220px;
+        overflow: auto;
+        margin: 0;
+        color: #566075;
+        font: inherit;
+        font-size: 13px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .result-card { min-width: 0; padding: 21px; }
+    .result-card h2 {
+        margin-bottom: 14px;
+        font-size: 18px;
+    }
+    .result-list {
+        margin: 0;
+        padding-left: 20px;
+        color: #566075;
+    }
+    .result-list li {
+        padding: 4px 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+    .result-list li::marker {
+        color: var(--primary);
+        font-weight: 800;
+    }
+    .empty-result {
+        color: var(--muted);
+        font-size: 13px;
+    }
+    @media (max-width: 560px) {
+        .report-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+        .report-card { padding: 20px; }
+        .result-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="report-heading">
+    <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> SAVED ANALYSIS</div>
+        <h1>Resume <span class="gradient-text">report</span></h1>
+        <p class="muted">Previously generated results for this resume.</p>
+    </div>
+    <a class="btn btn-quiet" href="{{ url_for('history') }}">&#8592; Back to history</a>
+</section>
+
+<section class="panel report-card">
+    <div class="card-kicker">SAVED RESUME</div>
+    <pre class="resume-text">{{ report.resume_text or "Resume text unavailable." }}</pre>
+</section>
+
+<section class="result-grid" aria-label="Saved analysis results">
+    {% for key, title in [
+        ('skills', 'Relevant skills'),
+        ('missing_skills', 'Missing skills'),
+        ('strengths', 'Strengths'),
+        ('weaknesses', 'Weaknesses')
+    ] %}
+    <article class="panel result-card">
+        <h2>{{ title }}</h2>
+        {% set items = result.get(key, []) if result is mapping else [] %}
+        {% if items %}
+        <ul class="result-list">
+            {% for item in items %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty-result">No details were saved for this section.</p>
+        {% endif %}
+    </article>
+    {% endfor %}
+
+    {% for key, title in [
+        ('roadmap', 'Personalized roadmap'),
+        ('interview_questions', 'Interview questions')
+    ] %}
+    <article class="panel result-card">
+        <h2>{{ title }}</h2>
+        {% set items = result.get(key, []) if result is mapping else [] %}
+        {% if items %}
+        <ol class="result-list">
+            {% for item in items %}<li>{{ item }}</li>{% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty-result">No details were saved for this section.</p>
+        {% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% endblock %}

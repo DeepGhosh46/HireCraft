@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | AI Resume Analyzer{% endblock %}
+
+{% block extra_head %}
+<style>
+    .welcome-row {
+        margin-bottom: 34px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+    }
+    .welcome-row h1 {
+        margin: 10px 0;
+        font-size: clamp(30px, 4vw, 42px);
+        line-height: 1.2;
+    }
+    .welcome-row .muted { margin-bottom: 0; }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+        align-items: start;
+        gap: 22px;
+    }
+    .upload-panel { padding: 28px; }
+    .panel-heading {
+        margin-bottom: 24px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+    }
+    .panel-heading h2 {
+        margin: 4px 0 6px;
+        font-size: 23px;
+    }
+    .panel-heading .muted {
+        margin-bottom: 0;
+        font-size: 13px;
+    }
+    .step-pill, .count-pill {
+        padding: 7px 10px;
+        border-radius: 30px;
+        color: var(--primary);
+        background: #f4f3ff;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .form-stack label {
+        margin-top: 5px;
+        color: #394257;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .form-stack input,
+    .form-stack textarea {
+        width: 100%;
+        border: 1px solid #e3e6ef;
+        border-radius: 9px;
+        padding: 12px 13px;
+        color: var(--text);
+        background: white;
+        outline: none;
+        transition: 0.2s;
+    }
+    .form-stack input:focus,
+    .form-stack textarea:focus {
+        border-color: #9b95f0;
+        box-shadow: 0 0 0 3px #f0efff;
+    }
+    .form-stack textarea {
+        min-height: 112px;
+        resize: vertical;
+    }
+    .optional {
+        margin-left: 6px;
+        color: #9ba2b1;
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .upload-zone {
+        min-height: 190px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1.5px dashed #c9c6f3;
+        border-radius: 13px;
+        background: #fafaff;
+        text-align: center;
+        cursor: pointer;
+    }
+    .upload-zone:hover {
+        border-color: var(--primary);
+        background: #f7f6ff;
+    }
+    .upload-zone.is-dragging {
+        border-color: var(--primary);
+        background: #f0efff;
+    }
+    .upload-zone input { display: none; }
+    .upload-icon {
+        width: 39px;
+        height: 39px;
+        margin-bottom: 5px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        color: var(--primary);
+        background: var(--primary-soft);
+        font-size: 22px;
+    }
+    .upload-zone strong { font-size: 14px; }
+    .upload-zone .muted { font-size: 12px; }
+    .browse-link {
+        color: var(--primary);
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .upload-status {
+        margin: 8px 0 0;
+        color: var(--success);
+        font-size: 12px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+    .form-hint {
+        margin: 2px 0 5px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #81899b;
+        font-size: 11px;
+    }
+    .btn-full {
+        width: 100%;
+        margin-top: 8px;
+        padding: 14px;
+    }
+
+    .side-column {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .what-panel { padding: 24px; }
+    .what-panel h3 {
+        margin: 7px 0 20px;
+        font-size: 19px;
+    }
+    .feature-list {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        list-style: none;
+    }
+    .feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .feature-icon {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .feature-list strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 13px;
+    }
+    .feature-list p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+    .tip-panel {
+        display: flex;
+        gap: 12px;
+        padding: 17px;
+        border: 1px solid #dcefe6;
+        border-radius: 14px;
+        background: #f1faf6;
+    }
+    .tip-spark { color: #279a70; font-size: 20px; }
+    .tip-panel strong { color: #267c60; font-size: 12px; }
+    .tip-panel p {
+        margin: 3px 0 0;
+        color: #668b7e;
+        font-size: 11px;
+    }
+
+    .results-section { margin-top: 54px; }
+    .section-heading {
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .status-pill {
+        padding: 7px 11px;
+        border-radius: 30px;
+        color: var(--success);
+        background: var(--success-soft);
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .status-error {
+        color: #a13e4b;
+        background: #fff0f1;
+    }
+    .result-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .result-card { padding: 21px; }
+    .result-title {
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .result-title h3 { margin: 0; }
+    .mini-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 34px;
+        border-radius: 10px;
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    .tag-list {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        list-style: none;
+    }
+    .tag-list li {
+        padding: 6px 9px;
+        border: 1px solid #e8e9f1;
+        border-radius: 7px;
+        color: #626c80;
+        background: #fafbfe;
+        font-size: 11px;
+    }
+    .detail-panel { margin-top: 16px; padding: 24px; }
+    .detail-panel h3 { margin: 5px 0 14px; }
+    .roadmap-list, .question-list {
+        margin: 0;
+        padding-left: 22px;
+        color: #566075;
+    }
+    .roadmap-list li, .question-list li {
+        padding: 5px 0 5px 5px;
+        font-size: 13px;
+    }
+    .roadmap-list li::marker, .question-list li::marker {
+        color: var(--primary);
+        font-weight: 800;
+    }
+
+    @media (max-width: 800px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .side-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .welcome-row {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+        .upload-panel { padding: 21px; }
+        .side-column { display: flex; }
+        .result-grid { grid-template-columns: 1fr; }
+        .panel-heading { flex-direction: column; }
+        .step-pill { align-self: flex-start; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="welcome-row">
+    <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> RESUME WORKSPACE</div>
+        <h1>Good morning, <span class="gradient-text">{{ (user or "Candidate").split("@")[0]|title }}</span></h1>
+        <p class="muted">Let&rsquo;s find how to make your resume stand out.</p>
+    </div>
+    <a class="btn btn-quiet" href="{{ url_for('history') }}">View analysis history</a>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel upload-panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Analyze your resume</h2>
+                <p class="muted">Upload a resume or paste its content below.</p>
+            </div>
+            <span class="step-pill">STEP 1 OF 2</span>
+        </div>
+
+        <form class="form-stack" method="POST" enctype="multipart/form-data">
+            <label for="role">Target role</label>
+            <input id="role" name="role" type="text" placeholder="e.g. Senior Python Developer" value="{{ request.form.get('role', '') }}" required>
+
+            <label for="resume">Resume text <span class="optional">OPTIONAL IF FILE UPLOADED</span></label>
+            <textarea id="resume" name="resume" placeholder="Paste your resume content here...">{{ request.form.get('resume', '') }}</textarea>
+
+            <label for="file">Upload resume</label>
+            <label class="upload-zone" id="upload-zone" for="file">
+                <input id="file" name="file" type="file" accept=".pdf,.docx">
+                <span class="upload-icon" aria-hidden="true">&#8593;</span>
+                <strong id="upload-title">Drop your resume here</strong>
+                <span class="muted" id="upload-prompt">or <span class="browse-link">browse files</span></span>
+            </label>
+            <p class="upload-status" id="upload-status" aria-live="polite" {% if not uploaded_filename %}hidden{% endif %}>{% if uploaded_filename %}Uploaded successfully: {{ uploaded_filename }}{% endif %}</p>
+            <div class="form-hint"><span>&#9432;</span> PDF or DOCX only, up to 10 MB</div>
+
+            <button class="btn btn-primary btn-full" type="submit">Analyze resume &#8594;</button>
+        </form>
+    </div>
+
+    <aside class="side-column">
+        <div class="panel what-panel">
+            <div class="card-kicker">WHAT YOU&rsquo;LL GET</div>
+            <h3>Actionable insights</h3>
+            <ul class="feature-list">
+                <li><span class="feature-icon">&#10003;</span><div><strong>Skills match</strong><p>Find strengths and missing skills.</p></div></li>
+                <li><span class="feature-icon">&#9671;</span><div><strong>Skill roadmap</strong><p>Follow priorities tailored to your goal.</p></div></li>
+                <li><span class="feature-icon">&#9998;</span><div><strong>Interview prep</strong><p>Practice role-specific questions.</p></div></li>
+            </ul>
+        </div>
+        <div class="tip-panel">
+            <span class="tip-spark">&#10022;</span>
+            <div><strong>Pro tip</strong><p>Choose a precise target role for more relevant results.</p></div>
+        </div>
+    </aside>
+</section>
+
+{% if result %}
+<section class="results-section" id="results">
+    <div class="section-heading">
+        <h2>Analysis results</h2>
+        <span class="status-pill {% if result.error %}status-error{% endif %}">
+            {{ "Needs attention" if result.error else "Analysis complete" }}
+        </span>
+    </div>
+
+    {% if result.error %}
+    <div class="panel detail-panel">
+        <h3>We couldn&rsquo;t complete the analysis</h3>
+        <p class="muted">{{ result.error }}</p>
+    </div>
+    {% else %}
+    <div class="result-grid">
+        <article class="panel result-card">
+            <div class="result-title"><span class="mini-icon">&#10003;</span><h3>Relevant skills</h3></div>
+            <ul class="tag-list">
+                {% for item in result.skills or [] %}<li>{{ item }}</li>{% else %}<li>No skills identified</li>{% endfor %}
+            </ul>
+        </article>
+        <article class="panel result-card">
+            <div class="result-title"><span class="mini-icon">&#9671;</span><h3>Missing skills</h3></div>
+            <ul class="tag-list">
+                {% for item in result.missing_skills or [] %}<li>{{ item }}</li>{% else %}<li>No gaps identified</li>{% endfor %}
+            </ul>
+        </article>
+        <article class="panel result-card">
+            <div class="result-title"><span class="mini-icon">&#8599;</span><h3>Strengths</h3></div>
+            <ul class="tag-list">
+                {% for item in result.strengths or [] %}<li>{{ item }}</li>{% else %}<li>No strengths identified</li>{% endfor %}
+            </ul>
+        </article>
+        <article class="panel result-card">
+            <div class="result-title"><span class="mini-icon">!</span><h3>Weaknesses</h3></div>
+            <ul class="tag-list">
+                {% for item in result.weaknesses or [] %}<li>{{ item }}</li>{% else %}<li>No weaknesses identified</li>{% endfor %}
+            </ul>
+        </article>
+    </div>
+
+    <article class="panel detail-panel">
+        <div class="card-kicker">NEXT STEPS</div>
+        <h3>Personalized roadmap</h3>
+        <ol class="roadmap-list">
+            {% for item in result.roadmap or [] %}<li>{{ item }}</li>{% else %}<li>No roadmap items generated.</li>{% endfor %}
+        </ol>
+    </article>
+    <article class="panel detail-panel">
+        <div class="card-kicker">PRACTICE</div>
+        <h3>Interview questions</h3>
+        <ol class="question-list">
+            {% for item in result.interview_questions or [] %}<li>{{ item }}</li>{% else %}<li>No interview questions generated.</li>{% endfor %}
+        </ol>
+    </article>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (() => {
+        const fileInput = document.getElementById("file");
+        const uploadZone = document.getElementById("upload-zone");
+        const uploadTitle = document.getElementById("upload-title");
+        const uploadPrompt = document.getElementById("upload-prompt");
+        const uploadStatus = document.getElementById("upload-status");
+
+        if (!fileInput || !uploadZone || !uploadTitle || !uploadPrompt || !uploadStatus) {
+            return;
+        }
+
+        const showSelectedFile = (file) => {
+            if (!file) {
+                uploadTitle.textContent = "Drop your resume here";
+                uploadPrompt.innerHTML = 'or <span class="browse-link">browse files</span>';
+                uploadStatus.hidden = true;
+                uploadStatus.textContent = "";
+                return;
+            }
+
+            uploadTitle.textContent = file.name;
+            uploadPrompt.textContent = "Ready to upload";
+            uploadStatus.hidden = false;
+            uploadStatus.textContent = `Selected: ${file.name}`;
+        };
+
+        fileInput.addEventListener("change", () => showSelectedFile(fileInput.files[0]));
+
+        ["dragenter", "dragover"].forEach((eventName) => {
+            uploadZone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                uploadZone.classList.add("is-dragging");
+            });
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+            uploadZone.addEventListener(eventName, (event) => {
+                event.preventDefault();
+                uploadZone.classList.remove("is-dragging");
+            });
+        });
+
+        uploadZone.addEventListener("drop", (event) => {
+            const [file] = event.dataTransfer.files;
+            if (!file) {
+                return;
+            }
+
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            fileInput.files = transfer.files;
+            showSelectedFile(file);
+        });
+    })();
+</script>
+{% endblock %}
