@@ -53,7 +53,7 @@ An AI-powered resume analysis platform that helps job seekers evaluate their res
 
 - SECRET_KEY
 - GROQ_API_KEY
-- COHERE_API_KEY
+- DATABASE_URL
 
 ## License
 
