@@ -1,4 +1,3 @@
-from openai import OpenAI
 import json
 import os
 from groq import Groq
